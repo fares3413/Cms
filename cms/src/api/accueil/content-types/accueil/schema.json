@@ -1,0 +1,18 @@
+{
+  "kind": "singleType",
+  "collectionName": "accueils",
+  "info": {
+    "singularName": "accueil",
+    "pluralName": "accueils",
+    "displayName": "Accueil",
+    "description": "Bandeau en haut du catalogue de l'app."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "titre": { "type": "string", "required": true },
+    "texte": { "type": "text" },
+    "skuVedette": { "type": "string" }
+  }
+}

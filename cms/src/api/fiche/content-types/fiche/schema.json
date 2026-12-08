@@ -1,0 +1,21 @@
+{
+  "kind": "collectionType",
+  "collectionName": "fiches",
+  "info": {
+    "singularName": "fiche",
+    "pluralName": "fiches",
+    "displayName": "Fiche produit",
+    "description": "Contenu éditorial d'un produit WooCommerce, relié par son SKU."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "sku": { "type": "string", "required": true, "unique": true },
+    "origine": { "type": "string" },
+    "notes": { "type": "string" },
+    "intensite": { "type": "integer", "min": 1, "max": 5 },
+    "preparation": { "type": "text" },
+    "histoire": { "type": "text" }
+  }
+}
