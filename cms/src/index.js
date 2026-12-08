@@ -4,8 +4,9 @@
  * Au démarrage :
  *  1. ouvre en lecture publique les fiches produit et l'accueil (l'app n'a
  *     besoin d'aucun jeton : elle ne fait que lire) ;
- *  2. crée le contenu de départ s'il n'existe pas encore. Les fiches sont
- *     reliées aux produits WooCommerce par leur SKU.
+ *  2. retire les fiches de l'ancien catalogue (café et thé) ;
+ *  3. crée le contenu de départ s'il n'existe pas encore. Les fiches sont
+ *     reliées aux produits WooCommerce HVIT par leur SKU.
  *
  * Tout est idempotent : on peut redémarrer Strapi autant de fois qu'on veut,
  * et les modifications faites dans l'admin ne sont jamais écrasées.
@@ -17,97 +18,116 @@ const PUBLIC_ACTIONS = [
   'api::accueil.accueil.find',
 ];
 
+/** SKU de l'ancien catalogue café/thé, retirés au démarrage. */
+const ANCIENS_SKUS = [
+  'CAF-ETH', 'CAF-COL', 'CAF-BRE', 'CAF-ESP', 'THE-SEN',
+  'THE-EAR', 'INF-VER', 'ACC-PIS', 'ACC-MOU', 'ACC-MUG',
+];
+
 const FICHES = [
   {
-    sku: 'CAF-ETH',
-    origine: 'Yirgacheffe, Éthiopie · 1 900 m',
-    notes: 'Jasmin, bergamote, pêche blanche',
-    intensite: 2,
-    preparation: 'Filtre V60 : 15 g pour 250 ml d’eau à 93 °C, 3 min.',
-    histoire:
-      'Cultivé à l’ombre par de petites coopératives, lavé à l’eau de source puis séché sur lits surélevés.',
+    sku: 'HV-JKT-001',
+    fabrication: 'Dessinée à Oslo · confectionnée au Portugal',
+    matiere: 'Fausse fourrure blanche, doublure coton',
+    chaleur: 5,
+    entretien: 'Nettoyage à sec. Brosser à rebrousse-poil pour regonfler la fourrure.',
+    histoire: 'La pièce qui a lancé HVIT : un volume sculptural pensé pour les hivers de Scandinavie.',
   },
   {
-    sku: 'CAF-COL',
-    origine: 'Huila, Colombie · 1 700 m',
-    notes: 'Caramel, pomme rouge, cacao',
-    intensite: 3,
-    preparation: 'Cafetière à piston : 30 g pour 500 ml, 4 min avant de presser.',
-    histoire:
-      'Récolté à la main sur les pentes volcaniques du sud de la Colombie, en deux passages par saison.',
+    sku: 'HV-BTM-001',
+    fabrication: 'Dessiné à Oslo · confectionné en Lituanie',
+    matiere: 'Nylon matelassé, ouatine recyclée',
+    chaleur: 3,
+    entretien: 'Lavage à 30 °C sur l’envers, séchage à plat.',
+    histoire: 'Un cargo technique aux poches de cuisse fonctionnelles, coupé ample pour superposer.',
   },
   {
-    sku: 'CAF-BRE',
-    origine: 'Cerrado, Brésil · 1 100 m',
-    notes: 'Noisette, chocolat au lait',
-    intensite: 4,
-    preparation: 'Moka ou espresso : mouture fine, 18 g pour 36 g en tasse.',
-    histoire:
-      'Un café nature, séché dans la cerise : rond, doux, parfait pour le lait.',
+    sku: 'HV-FTW-001',
+    fabrication: 'Dessinées à Oslo · montées au Portugal',
+    matiere: 'Fausse fourrure, semelle caoutchouc',
+    chaleur: 5,
+    entretien: 'Brosse douce à sec, imperméabilisant avant la première sortie.',
+    histoire: 'Des bottes hautes et franches, faites pour la neige autant que pour la ville.',
   },
   {
-    sku: 'CAF-ESP',
-    origine: 'Assemblage Brésil et Inde',
-    notes: 'Cacao amer, épices, crème épaisse',
-    intensite: 5,
-    preparation: 'Espresso : 18 g, 25 à 30 s d’extraction, eau à 92 °C.',
-    histoire:
-      'Notre assemblage de la maison, torréfié plus longtemps pour tenir tête au lait.',
+    sku: 'HV-JKT-002',
+    fabrication: 'Dessinée à Oslo · confectionnée au Portugal',
+    matiere: 'Fausse fourrure noire à poils longs, doublure coton',
+    chaleur: 5,
+    entretien: 'Nettoyage à sec uniquement.',
+    histoire: 'La version nuit de la veste signature : même volume, silhouette plus graphique.',
   },
   {
-    sku: 'THE-SEN',
-    origine: 'Shizuoka, Japon',
-    notes: 'Herbe fraîche, algue, umami',
-    intensite: 2,
-    preparation: '3 g pour 200 ml à 70 °C, 1 min. Deuxième infusion possible.',
-    histoire:
-      'Des feuilles étuvées à la vapeur dès la cueillette pour garder leur vert vif.',
+    sku: 'HV-GIL-001',
+    fabrication: 'Dessiné à Oslo · confectionné au Portugal',
+    matiere: 'Fausse fourrure grise, dos en jersey',
+    chaleur: 3,
+    entretien: 'Nettoyage à sec. Suspendre sur un cintre large.',
+    histoire: 'Une couche sans manches qui se porte sur une maille ou sous une coque technique.',
   },
   {
-    sku: 'THE-EAR',
-    origine: 'Darjeeling et Calabre',
-    notes: 'Bergamote, agrumes confits',
-    intensite: 3,
-    preparation: '3 g pour 250 ml à 90 °C, 3 à 4 min.',
-    histoire:
-      'Un thé noir bio parfumé à l’huile essentielle de bergamote de Calabre.',
+    sku: 'HV-JKT-003',
+    fabrication: 'Dessinée à Oslo · confectionnée en Estonie',
+    matiere: 'Coque déperlante, empiècements en fausse fourrure',
+    chaleur: 4,
+    entretien: 'Lavage délicat à 30 °C, sans assouplissant.',
+    histoire: 'Le croisement entre la fourrure HVIT et les proportions d’une veste d’expédition.',
   },
   {
-    sku: 'INF-VER',
-    origine: 'Drôme, France',
-    notes: 'Verveine citronnée, menthe poivrée',
-    intensite: 1,
-    preparation: '2 g pour 250 ml à 95 °C, 5 à 7 min. Sans théine.',
-    histoire: 'Plantes cueillies et séchées à la ferme, sans arôme ajouté.',
+    sku: 'HV-JKT-004',
+    fabrication: 'Dessinée à Oslo · confectionnée en Estonie',
+    matiere: 'Polyamide technique trois couches',
+    chaleur: 2,
+    entretien: 'Lavage à 30 °C, réactiver la déperlance au sèche-linge doux.',
+    histoire: 'Une coque légère pour les jours de pluie froide, assez large pour un sweat.',
   },
   {
-    sku: 'ACC-PIS',
-    origine: 'Verre borosilicate et inox',
-    notes: 'Pour 4 à 8 tasses',
-    preparation: 'Rincez à l’eau chaude avant chaque usage pour garder le café chaud.',
-    histoire: 'Le geste le plus simple pour un café plein en bouche.',
+    sku: 'HV-BTM-002',
+    fabrication: 'Dessiné à Oslo · confectionné en Lituanie',
+    matiere: 'Toile matelassée, genoux articulés',
+    chaleur: 4,
+    entretien: 'Lavage à 30 °C, ne pas repasser les coutures matelassées.',
+    histoire: 'Le pantalon d’hiver du quotidien : chaud, pratique, coupe unisexe.',
   },
   {
-    sku: 'ACC-MOU',
-    origine: 'Meules coniques en céramique',
-    notes: 'Mouture réglable, de l’espresso au piston',
-    preparation: 'Moulez juste avant l’infusion : les arômes partent en 15 min.',
-    histoire: 'Silencieux, sans électricité, il se range dans un sac de voyage.',
+    sku: 'HV-BTM-003',
+    fabrication: 'Dessiné à Oslo · confectionné au Portugal',
+    matiere: 'Laine mélangée, tombé fluide',
+    chaleur: 2,
+    entretien: 'Nettoyage à sec ou lavage main à froid.',
+    histoire: 'Une jambe très large pour équilibrer les volumes des vestes en fourrure.',
   },
   {
-    sku: 'ACC-MUG',
-    origine: 'Inox double paroi',
-    notes: 'Garde au chaud 6 h, au froid 12 h',
-    preparation: 'Lavage à la main conseillé pour préserver le revêtement.',
-    histoire: 'Le compagnon des trajets du matin.',
+    sku: 'HV-FTW-002',
+    fabrication: 'Dessinées à Oslo · montées au Portugal',
+    matiere: 'Fausse fourrure, doublure polaire, semelle crantée',
+    chaleur: 4,
+    entretien: 'Brosse douce à sec, laisser sécher loin d’un radiateur.',
+    histoire: 'La botte Yeti en version courte, plus facile à porter au quotidien.',
+  },
+  {
+    sku: 'HV-FTW-003',
+    fabrication: 'Dessinées à Oslo · montées au Portugal',
+    matiere: 'Fausse fourrure, semelle plateforme allégée',
+    chaleur: 5,
+    entretien: 'Brosse douce à sec, imperméabilisant chaque saison.',
+    histoire: 'Une plateforme sculpturale qui reste confortable bien au-delà du studio.',
+  },
+  {
+    sku: 'HV-JKT-VAR',
+    fabrication: 'Dessinée à Oslo · confectionnée au Portugal',
+    matiere: 'Fausse fourrure, au choix blanche ou noire',
+    chaleur: 5,
+    entretien: 'Nettoyage à sec uniquement.',
+    histoire: 'La veste signature à composer : choisissez la taille et la couleur.',
   },
 ];
 
 const ACCUEIL = {
-  titre: 'Arrivage d’Éthiopie',
+  titre: 'Collection hiver HVIT',
   texte:
-    'Un Yirgacheffe lavé aux notes de jasmin et de pêche blanche. Torréfié cette semaine, en quantité limitée.',
-  skuVedette: 'CAF-ETH',
+    'Fausse fourrure, volumes sculpturaux et pièces techniques : la garde-robe HVIT pour affronter le grand froid.',
+  skuVedette: 'HV-JKT-VAR',
 };
 
 async function openPublicRead(strapi) {
@@ -124,12 +144,19 @@ async function openPublicRead(strapi) {
 
 async function seed(strapi) {
   const fiches = strapi.documents('api::fiche.fiche');
+  const anciennes = await fiches.findMany({ filters: { sku: { $in: ANCIENS_SKUS } } });
+  for (const f of anciennes) await fiches.delete({ documentId: f.documentId });
   for (const fiche of FICHES) {
     const exists = await fiches.findFirst({ filters: { sku: fiche.sku } });
     if (!exists) await fiches.create({ data: fiche });
   }
+
   const accueil = strapi.documents('api::accueil.accueil');
-  if (!(await accueil.findFirst())) await accueil.create({ data: ACCUEIL });
+  const current = await accueil.findFirst();
+  if (!current) await accueil.create({ data: ACCUEIL });
+  else if (ANCIENS_SKUS.includes(current.skuVedette)) {
+    await accueil.update({ documentId: current.documentId, data: ACCUEIL });
+  }
 }
 
 module.exports = {

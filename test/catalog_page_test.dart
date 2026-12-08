@@ -76,12 +76,12 @@ void main() {
       client: MockClient((req) async {
         final data = req.url.path.endsWith('/accueil')
             ? {
-                'titre': 'Arrivage du moment',
-                'texte': 'Torréfié cette semaine.',
+                'titre': 'Collection du moment',
+                'texte': 'Nouvelles pièces cette semaine.',
                 'skuVedette': 'CAS-01',
               }
             : [
-                {'sku': 'CAS-01', 'notes': 'Coton bio, visière courbe'},
+                {'sku': 'CAS-01', 'matiere': 'Coton bio, visière courbe'},
               ];
         return http.Response(jsonEncode({'data': data}), 200, headers: _json);
       }),
@@ -92,7 +92,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Arrivage du moment'), findsOneWidget);
+    expect(find.text('Collection du moment'), findsOneWidget);
     expect(find.text('Découvrir Casquette'), findsOneWidget);
     expect(find.text('Coton bio, visière courbe'), findsOneWidget);
   });

@@ -18,8 +18,8 @@ void main() {
         return http.Response(
           jsonEncode({
             'data': [
-              {'sku': 'CAF-ETH', 'notes': 'Jasmin', 'intensite': 9},
-              {'sku': 'ACC-MUG', 'origine': 'Inox'},
+              {'sku': 'HV-JKT-001', 'matiere': 'Fausse fourrure', 'chaleur': 9},
+              {'sku': 'HV-BTM-001', 'fabrication': 'Oslo'},
             ],
           }),
           200,
@@ -28,10 +28,10 @@ void main() {
       }),
     );
 
-    final eth = await cms.fiche('CAF-ETH');
-    expect(eth?.notes, 'Jasmin');
-    expect(eth?.intensite, 5); // borné à l'échelle 1–5
-    expect((await cms.fiche('ACC-MUG'))?.intensite, isNull);
+    final veste = await cms.fiche('HV-JKT-001');
+    expect(veste?.matiere, 'Fausse fourrure');
+    expect(veste?.chaleur, 5); // borné à l'échelle 1–5
+    expect((await cms.fiche('HV-BTM-001'))?.chaleur, isNull);
     expect(await cms.fiche('INCONNU'), isNull);
     expect(calls, 1);
   });

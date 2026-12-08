@@ -4,7 +4,7 @@ Application mobile Flutter qui affiche le catalogue d'une boutique
 **WordPress + WooCommerce** via la **Store API** (`/wp-json/wc/store/v1`),
 gère un panier et passe commande (paiement à la livraison).
 
-Les contenus éditoriaux (fiches de dégustation, bandeau d'accueil) viennent
+Les contenus éditoriaux (fiches produit, bandeau d'accueil) viennent
 d'un **CMS Strapi** (dossier `cms/`). WooCommerce reste la source du prix, du
 stock, du panier et des commandes.
 
@@ -59,7 +59,7 @@ flutter test
 | Catalogue | Grille de produits : image, nom, prix, badge « Promo », « Rupture de stock » |
 | Prix | Conversion `prices.price` ÷ 10^`currency_minor_unit` ; prix barré en promotion |
 | Détail | Galerie d'images, description, choix de déclinaison pour un produit variable |
-| Fiche de dégustation (Strapi) | Origine, notes, intensité (1 à 5, en grains de café), préparation, histoire |
+| Fiche produit (Strapi) | Fabrication, matière, indice de chaleur (1 à 5), entretien, histoire |
 | Bandeau d'accueil (Strapi) | Titre, texte et produit mis en avant, modifiables dans l'admin Strapi |
 | États réseau | Chargement, erreur avec bouton « Réessayer », liste vide ; Strapi absent = page sans fiches |
 | Filtre par catégorie *(bonus)* | Onglets issus de `/products/categories` |
@@ -88,10 +88,10 @@ lib/
 │   └── cms_api.dart         Appels à Strapi (lecture seule)
 ├── screens/
 │   ├── catalog_page.dart    Bandeau, catalogue, filtre, pagination
-│   ├── product_page.dart    Détail produit + fiche de dégustation
+│   ├── product_page.dart    Détail produit + fiche produit Strapi
 │   ├── cart_page.dart       Panier
 │   └── checkout_page.dart   Formulaire de commande
-├── widgets/                 PriceTag, ProductImage, CartButton, ErrorView, IntensityScale
+├── widgets/                 PriceTag, ProductImage, CartButton, ErrorView, WarmthScale
 └── utils/format.dart        Prix en euros, nettoyage du HTML
 cms/                         Projet Strapi 5 (types « Fiche produit » et « Accueil »)
 test/                        Tests des modèles, des services (API simulées) et du catalogue
@@ -129,5 +129,5 @@ Le détail du thème est dans `wordpress/hvit-wordpress-theme/README.md`.
 | Liste vide | Vérifier que les produits sont **publiés** |
 | Images absentes | Les URL d'images doivent utiliser la même adresse que `BASE_URL` |
 | Erreur 401 | Ne pas utiliser `/wc/v3` : l'app utilise `/wc/store/v1` |
-| Pas de fiche de dégustation | Strapi est-il démarré ? `CMS_URL` pointe-t-il vers le bon port (1338) ? |
+| Pas de fiche produit | Strapi est-il démarré ? `CMS_URL` pointe-t-il vers le bon port (1338) ? |
 | Port 1337/1338 déjà utilisé | Changer `PORT` dans `cms/.env` et `CMS_URL` |

@@ -6,7 +6,7 @@ import '../models/product.dart';
 import '../services/cms_api.dart';
 import '../services/shop_api.dart';
 import '../widgets/cart_button.dart';
-import '../widgets/intensity_scale.dart';
+import '../widgets/warmth_scale.dart';
 import '../widgets/price_tag.dart';
 import '../widgets/product_image.dart';
 import 'cart_page.dart';
@@ -153,9 +153,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(_parent.name, style: theme.textTheme.headlineMedium),
-        if (fiche != null && fiche.origine.isNotEmpty) ...[
+        if (fiche != null && fiche.fabrication.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(fiche.origine, style: theme.textTheme.bodyMedium?.copyWith(
+          Text(fiche.fabrication, style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
           )),
         ],
@@ -216,7 +216,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         ),
         if (fiche != null) ...[
           const SizedBox(height: 32),
-          _TastingNotes(fiche),
+          _ProductSheet(fiche),
         ],
         if (_parent.description.isNotEmpty) ...[
           const SizedBox(height: 28),
@@ -265,9 +265,9 @@ class _Gallery extends StatelessWidget {
   }
 }
 
-/// La fiche de dégustation (Strapi), présentée comme l'étiquette d'un sachet.
-class _TastingNotes extends StatelessWidget {
-  const _TastingNotes(this.fiche);
+/// La fiche produit (Strapi), présentée comme l'étiquette cousue d'un vêtement.
+class _ProductSheet extends StatelessWidget {
+  const _ProductSheet(this.fiche);
 
   final Fiche fiche;
 
@@ -276,11 +276,11 @@ class _TastingNotes extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final rows = <Widget>[
-      if (fiche.intensite != null)
-        _row(context, 'Intensité', IntensityScale(fiche.intensite!)),
-      if (fiche.preparation.isNotEmpty)
-        _row(context, 'Préparation',
-            Text(fiche.preparation, style: theme.textTheme.bodyMedium)),
+      if (fiche.chaleur != null)
+        _row(context, 'Chaleur', WarmthScale(fiche.chaleur!)),
+      if (fiche.entretien.isNotEmpty)
+        _row(context, 'Entretien',
+            Text(fiche.entretien, style: theme.textTheme.bodyMedium)),
     ];
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -293,10 +293,10 @@ class _TastingNotes extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (fiche.notes.isNotEmpty) ...[
-              Text('En tasse', style: theme.textTheme.bodySmall),
+            if (fiche.matiere.isNotEmpty) ...[
+              Text('Matière', style: theme.textTheme.bodySmall),
               const SizedBox(height: 4),
-              Text(fiche.notes, style: theme.textTheme.headlineSmall),
+              Text(fiche.matiere, style: theme.textTheme.headlineSmall),
             ],
             for (final r in rows) ...[
               const SizedBox(height: 14),

@@ -408,7 +408,7 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final notes = fiche?.notes ?? '';
+    final notes = fiche?.matiere ?? '';
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),

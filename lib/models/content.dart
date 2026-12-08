@@ -1,32 +1,36 @@
 // Contenus éditoriaux gérés dans Strapi (le prix, le stock et le panier
 // restent chez WooCommerce).
 
-/// Fiche de dégustation d'un produit, reliée par son SKU WooCommerce.
+/// Fiche produit d'un vêtement, reliée par son SKU WooCommerce.
 class Fiche {
   const Fiche({
     required this.sku,
-    this.origine = '',
-    this.notes = '',
-    this.intensite,
-    this.preparation = '',
+    this.fabrication = '',
+    this.matiere = '',
+    this.chaleur,
+    this.entretien = '',
     this.histoire = '',
   });
 
   final String sku;
-  final String origine;
-  final String notes;
 
-  /// De 1 (doux) à 5 (corsé) ; absent pour les accessoires.
-  final int? intensite;
-  final String preparation;
+  /// Où la pièce est dessinée et fabriquée.
+  final String fabrication;
+
+  /// Matières principales, affichées aussi sur la carte du catalogue.
+  final String matiere;
+
+  /// Indice de chaleur de 1 (léger) à 5 (grand froid) ; facultatif.
+  final int? chaleur;
+  final String entretien;
   final String histoire;
 
   factory Fiche.fromJson(Map<String, dynamic> json) => Fiche(
         sku: json['sku'] as String? ?? '',
-        origine: json['origine'] as String? ?? '',
-        notes: json['notes'] as String? ?? '',
-        intensite: (json['intensite'] as num?)?.toInt().clamp(1, 5),
-        preparation: json['preparation'] as String? ?? '',
+        fabrication: json['fabrication'] as String? ?? '',
+        matiere: json['matiere'] as String? ?? '',
+        chaleur: (json['chaleur'] as num?)?.toInt().clamp(1, 5),
+        entretien: json['entretien'] as String? ?? '',
         histoire: json['histoire'] as String? ?? '',
       );
 }

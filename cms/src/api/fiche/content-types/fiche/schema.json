@@ -12,10 +12,10 @@
   },
   "attributes": {
     "sku": { "type": "string", "required": true, "unique": true },
-    "origine": { "type": "string" },
-    "notes": { "type": "string" },
-    "intensite": { "type": "integer", "min": 1, "max": 5 },
-    "preparation": { "type": "text" },
+    "fabrication": { "type": "string" },
+    "matiere": { "type": "string" },
+    "chaleur": { "type": "integer", "min": 1, "max": 5 },
+    "entretien": { "type": "text" },
     "histoire": { "type": "text" }
   }
 }
