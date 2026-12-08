@@ -469,7 +469,8 @@
     if (FS < 0) $('pdpSizeOpt').hidden = true;
     function fRender() {
       if (FC >= 0) {
-        $('swName').textContent = fCol;
+        const swName = $('swName');
+        if (swName) swName.textContent = fCol;
         $('sw').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.name === fCol)));
       }
       if (FS >= 0) {
