@@ -486,11 +486,7 @@ export interface ApiFicheFiche extends Struct.CollectionTypeSchema {
     draftAndPublish: false;
   };
   attributes: {
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    histoire: Schema.Attribute.Text;
-    intensite: Schema.Attribute.Integer &
+    chaleur: Schema.Attribute.Integer &
       Schema.Attribute.SetMinMax<
         {
           max: 5;
@@ -498,12 +494,16 @@ export interface ApiFicheFiche extends Struct.CollectionTypeSchema {
         },
         number
       >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    entretien: Schema.Attribute.Text;
+    fabrication: Schema.Attribute.String;
+    histoire: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::fiche.fiche'> &
       Schema.Attribute.Private;
-    notes: Schema.Attribute.String;
-    origine: Schema.Attribute.String;
-    preparation: Schema.Attribute.Text;
+    matiere: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     sku: Schema.Attribute.String &
       Schema.Attribute.Required &
