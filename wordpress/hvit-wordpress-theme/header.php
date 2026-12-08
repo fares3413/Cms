@@ -1,0 +1,11 @@
+<?php if (!defined('ABSPATH')) { exit; } ?><!doctype html>
+<html <?php language_attributes(); ?> data-currency="<?php echo esc_attr(function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : 'USD'); ?>">
+<head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head>
+<body <?php body_class(); ?>><?php wp_body_open(); ?>
+<a class="screen-reader-text" href="#main"><?php esc_html_e('Skip to content', 'hvit-commerce'); ?></a>
+<?php if (is_front_page() || (function_exists('is_product') && is_product())) : ?>
+<div class="topbar" role="region" aria-label="Announcements" aria-live="polite"><p class="on">Free shipping over $250 · Free returns, 30 days</p><p>Pack_02 drops 12.12 · <a href="#drop">Get notified</a></p><p>Faux fur only. Always.</p></div>
+<header class="hdr"><nav class="nav" aria-label="Primary"><a href="<?php echo esc_url(home_url('/')); ?>">Index</a><a href="<?php echo esc_url(home_url('/#coll')); ?>">Packs</a><a href="<?php echo esc_url(home_url('/#archive')); ?>">Archive</a></nav><a class="logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="HVIT home">HVIT</a><a class="bag" id="bag" data-hv-bag href="<?php echo esc_url(function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/')); ?>">Bag <span class="count" id="bagCount" data-hv-count><?php echo esc_html(function_exists('WC') && WC()->cart ? WC()->cart->get_cart_contents_count() : 0); ?></span></a></header>
+<?php else : ?>
+<header class="hvit-header" data-header><div class="hvit-header__inner"><button class="hvit-menu-toggle" type="button" aria-expanded="false" data-menu-toggle><span></span><span></span></button><nav class="hvit-nav" data-menu><?php hvit_menu_fallback(); ?></nav><a class="hvit-wordmark" href="<?php echo esc_url(home_url('/')); ?>">HVIT</a><div class="hvit-header__actions"><a class="hvit-cart-link" href="<?php echo esc_url(function_exists('wc_get_cart_url') ? wc_get_cart_url() : '#'); ?>">Bag <span class="hvit-cart-count"><?php echo esc_html(function_exists('WC') && WC()->cart ? WC()->cart->get_cart_contents_count() : 0); ?></span></a></div></div></header>
+<?php endif; ?>

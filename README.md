@@ -107,6 +107,20 @@ par le **SKU**.
 - 1 produit en promotion, 1 produit variable (2 attributs)
 - Paiement à la livraison activé
 
+## Thème WordPress (HVIT Commerce)
+
+Le thème de la boutique WordPress se trouve dans
+`wordpress/hvit-wordpress-theme/` (thème classique PHP + WooCommerce).
+
+Pour l'installer :
+
+1. Copier le dossier dans `wp-content/themes/` du site WordPress, ou le
+   compresser en `.zip` et l'importer dans **Apparence > Thèmes > Ajouter**.
+2. Activer WooCommerce, puis activer le thème **HVIT Commerce**.
+3. Assigner les menus `Primary navigation` et `Footer navigation`.
+
+Le détail du thème est dans `wordpress/hvit-wordpress-theme/README.md`.
+
 ## Dépannage
 
 | Symptôme | Solution |
