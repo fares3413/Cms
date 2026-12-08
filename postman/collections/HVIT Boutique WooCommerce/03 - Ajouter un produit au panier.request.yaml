@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/wp-json/wc/store/v1/cart/add-item"
+method: POST
+headers:
+  Content-Type: application/json
+  Cart-Token: "{{cartToken}}"
+body:
+  type: text
+  content: '{"id": {{productId}}, "quantity": 1}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 201', () => pm.response.to.have.status(201));
+      pm.test('Le panier contient un article', () => pm.expect(pm.response.json().items.length).to.be.above(0));
+      pm.test('Cart-Token envoyé', () => pm.expect(pm.request.headers.get('Cart-Token')).to.eql(pm.collectionVariables.get('cartToken')));
+    language: text/javascript
+order: 3000

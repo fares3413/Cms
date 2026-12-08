@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/wp-json/wc/v3/orders"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 401 sans clé', () => pm.response.to.have.status(401));
+      pm.test('Aucune commande exposée', () => pm.expect(pm.response.json().code).to.exist);
+    language: text/javascript
+order: 6000

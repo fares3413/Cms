@@ -1,0 +1,6 @@
+$kind: collection
+description: Tests de la Store API publique et vérification de la protection de l’API administrateur.
+variables:
+  baseUrl: http://localhost:8080
+  cartToken: ""
+  productId: ""

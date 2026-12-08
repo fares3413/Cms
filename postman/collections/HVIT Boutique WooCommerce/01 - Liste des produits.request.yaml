@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/wp-json/wc/store/v1/products?per_page=12"
+method: GET
+queryParams:
+  per_page: "12"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 200', () => pm.response.to.have.status(200));
+      const products = pm.response.json();
+      pm.test('Au moins 12 produits', () => pm.expect(products.length).to.be.at.least(12));
+      pm.test('Prix en centimes', () => pm.expect(products[0].prices.currency_minor_unit).to.eql(2));
+      const simple = products.find(p => p.type === 'simple' && p.is_purchasable && p.is_in_stock);
+      pm.collectionVariables.set('productId', simple ? simple.id : products[0].id);
+    language: text/javascript
+order: 1000

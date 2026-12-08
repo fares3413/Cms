@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/wp-json/wc/store/v1/checkout"
+method: POST
+headers:
+  Content-Type: application/json
+  Cart-Token: "{{cartToken}}"
+body:
+  type: text
+  content: '{"billing_address":{"first_name":"Alex","last_name":"Test","address_1":"10 rue Exemple","city":"Paris","postcode":"75011","country":"FR","email":"alex@example.test","phone":"0600000000"},"shipping_address":{"first_name":"Alex","last_name":"Test","address_1":"10 rue Exemple","city":"Paris","postcode":"75011","country":"FR"},"payment_method":"bacs","payment_data":[],"create_account":false,"customer_note":"Commande automatique Postman, données fictives"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Commande créée', () => pm.expect([200,201]).to.include(pm.response.code));
+      pm.test('Identifiant de commande présent', () => pm.expect(pm.response.json().order_id).to.be.a('number'));
+    language: text/javascript
+order: 5000

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/wp-json/wc/store/v1/cart"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 200', () => pm.response.to.have.status(200));
+      const token = pm.response.headers.get('Cart-Token');
+      pm.test('En-tête Cart-Token présent', () => pm.expect(token).to.be.a('string').and.not.empty);
+      pm.collectionVariables.set('cartToken', token);
+    language: text/javascript
+order: 2000

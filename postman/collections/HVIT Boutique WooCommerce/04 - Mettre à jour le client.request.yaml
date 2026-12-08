@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/wp-json/wc/store/v1/cart/update-customer"
+method: POST
+headers:
+  Content-Type: application/json
+  Cart-Token: "{{cartToken}}"
+body:
+  type: text
+  content: '{"billing_address":{"first_name":"Alex","last_name":"Test","address_1":"10 rue Exemple","city":"Paris","postcode":"75011","country":"FR","email":"alex@example.test","phone":"0600000000"},"shipping_address":{"first_name":"Alex","last_name":"Test","address_1":"10 rue Exemple","city":"Paris","postcode":"75011","country":"FR"}}'
+scripts:
+  - type: afterResponse
+    code: pm.test('Client accepté', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 4000
