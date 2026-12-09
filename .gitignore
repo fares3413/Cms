@@ -46,3 +46,17 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets et réglages locaux
+.env
+.claude/
+
+# WordPress : le cœur et les extensions tierces se réinstallent
+wp-admin/
+wp-includes/
+wp-config.php
+wp-content/plugins/
+wp-content/uploads/
+
+# Rapports Newman bruts
+api/reports/

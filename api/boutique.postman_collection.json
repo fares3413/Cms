@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "HVIT Boutique WooCommerce",
+    "description": "Tests de la Store API publique et vérification de la protection de l’API administrateur.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "cartToken", "value": ""},
+    {"key": "productId", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "01 - Liste des produits",
+      "request": {"method": "GET", "url": "{{baseUrl}}/wp-json/wc/store/v1/products?per_page=12"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+        "const products = pm.response.json();",
+        "pm.test('Au moins 12 produits', () => pm.expect(products.length).to.be.at.least(12));",
+        "pm.test('Prix en centimes', () => pm.expect(products[0].prices.currency_minor_unit).to.eql(2));",
+        "const simple = products.find(p => p.type === 'simple' && p.is_purchasable && p.is_in_stock);",
+        "pm.collectionVariables.set('productId', simple ? simple.id : products[0].id);"
+      ]}}]
+    },
+    {
+      "name": "02 - Lire le panier et mémoriser Cart-Token",
+      "request": {"method": "GET", "url": "{{baseUrl}}/wp-json/wc/store/v1/cart"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+        "const token = pm.response.headers.get('Cart-Token');",
+        "pm.test('En-tête Cart-Token présent', () => pm.expect(token).to.be.a('string').and.not.empty);",
+        "pm.collectionVariables.set('cartToken', token);"
+      ]}}]
+    },
+    {
+      "name": "03 - Ajouter un produit au panier",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"},{"key": "Cart-Token", "value": "{{cartToken}}"}],
+        "body": {"mode": "raw", "raw": "{\"id\": {{productId}}, \"quantity\": 1}"},
+        "url": "{{baseUrl}}/wp-json/wc/store/v1/cart/add-item"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('Statut 201', () => pm.response.to.have.status(201));",
+        "pm.test('Le panier contient un article', () => pm.expect(pm.response.json().items.length).to.be.above(0));",
+        "pm.test('Cart-Token envoyé', () => pm.expect(pm.request.headers.get('Cart-Token')).to.eql(pm.collectionVariables.get('cartToken')));"
+      ]}}]
+    },
+    {
+      "name": "04 - Mettre à jour le client",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"},{"key": "Cart-Token", "value": "{{cartToken}}"}],
+        "body": {"mode": "raw", "raw": "{\"billing_address\":{\"first_name\":\"Alex\",\"last_name\":\"Test\",\"address_1\":\"10 rue Exemple\",\"city\":\"Paris\",\"postcode\":\"75011\",\"country\":\"FR\",\"email\":\"alex@example.test\",\"phone\":\"0600000000\"},\"shipping_address\":{\"first_name\":\"Alex\",\"last_name\":\"Test\",\"address_1\":\"10 rue Exemple\",\"city\":\"Paris\",\"postcode\":\"75011\",\"country\":\"FR\"}}"},
+        "url": "{{baseUrl}}/wp-json/wc/store/v1/cart/update-customer"
+      },
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('Client accepté', () => pm.response.to.have.status(200));"]}}]
+    },
+    {
+      "name": "05 - Créer la commande",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"},{"key": "Cart-Token", "value": "{{cartToken}}"}],
+        "body": {"mode": "raw", "raw": "{\"billing_address\":{\"first_name\":\"Alex\",\"last_name\":\"Test\",\"address_1\":\"10 rue Exemple\",\"city\":\"Paris\",\"postcode\":\"75011\",\"country\":\"FR\",\"email\":\"alex@example.test\",\"phone\":\"0600000000\"},\"shipping_address\":{\"first_name\":\"Alex\",\"last_name\":\"Test\",\"address_1\":\"10 rue Exemple\",\"city\":\"Paris\",\"postcode\":\"75011\",\"country\":\"FR\"},\"payment_method\":\"bacs\",\"payment_data\":[],\"create_account\":false,\"customer_note\":\"Commande automatique Postman, données fictives\"}"},
+        "url": "{{baseUrl}}/wp-json/wc/store/v1/checkout"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('Commande créée', () => pm.expect([200,201]).to.include(pm.response.code));",
+        "pm.test('Identifiant de commande présent', () => pm.expect(pm.response.json().order_id).to.be.a('number'));"
+      ]}}]
+    },
+    {
+      "name": "06 - API commandes protégée",
+      "request": {"method": "GET", "url": "{{baseUrl}}/wp-json/wc/v3/orders"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('Statut 401 sans clé', () => pm.response.to.have.status(401));",
+        "pm.test('Aucune commande exposée', () => pm.expect(pm.response.json().code).to.exist);"
+      ]}}]
+    }
+  ]
+}
